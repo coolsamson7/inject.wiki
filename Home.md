@@ -28,22 +28,43 @@ once constructed, it offers a number of functions
 * `getProperty(name : String) -> PropertyDescriptor` lookup and return a property by name. It will throw an error, if not found. A subscript operator is provided that calls this method!
 *  `findProperty(name : String) -> PropertyDescriptor?` will return `nil` if the property is not found
 
-In order to analyze a class, this class is currently forced to use the `Mirror` feature of Swift which requires an instance as a mirror argument. Since creating instances based on an `AnyClass`arguments also does not work ( oh boy... ) there is a special protocol
+In order to analyze a class, this class is currently forced to use the `Mirror` feature of Swift which requires an instance as a mirror argument. Since creating instances based on an `AnyClass` arguments also does not work ( oh boy... ) there is a special protocol
 
-```public protocol Initializable : class {
+```swift
+public protocol Initializable : class {
     init()
-}```
- 
+}
+```
 
+that the corresponding classes need to implement! `NSObject` already implements this protocol.
+ 
 A `PropertyDescriptor ` offers the following interface
 * `getName() -> String` return the name
-* `getPropertyType() -> Any.Type` return the property type
+* `getPropertyType() -> Any.Type` return the property type. If the original type is an `Optional`, the delegate too is stored here.
 * `get(object: AnyObject!) -> Any?` returns the property value given an object
 * `set(object: AnyObject, value: Any?) throws -> Void` set a property value given an object
 
-I order t
+The current limitation for the reflection is the it only works for `NSObject`'s!
 
+**Example**: 
 
+```swift
+class Foo : NSObject {
+        // instance data
+        
+        var string : String = ""
+        var int : Int = 0
+        var float : Float = 0.0
+        var double : Double = 0.0
+        var strings : [String] = []
+    }
+
+...
+let foo = Foo()
+let bean = try BeanDescriptor.forClass(Foo.self)
+
+try! bean["string"].set(foo, value: "hello")
+```
 # ConfigurationManager
 
 # XMLParser
