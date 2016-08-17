@@ -125,6 +125,16 @@ The parameters are
 
 if not explicitly registered, every log manager will define a root logger ( path="" ) with level `.OFF` and no associated logs.
 
+Log requests are executed by one the following functions:
+
+* `func info<T>(@autoclosure message: () -> T, file: String = #file, function: String = #function, line: Int = #line, column: Int = #column) -> Void `
+* `func warn<T>(@autoclosure message: () -> T, file: String = #file, function: String = #function, line: Int = #line, column: Int = #column) -> Void `
+* `func debug<T>(@autoclosure message: () -> T, file: String = #file, function: String = #function, line: Int = #line, column: Int = #column) -> Void `
+* `func error<T>(@autoclosure message: () -> T, file: String = #file, function: String = #function, line: Int = #line, column: Int = #column) -> Void `
+* `func fatal<T>(@autoclosure message: () -> T, file: String = #file, function: String = #function, line: Int = #line, column: Int = #column) -> Void `
+
+The requests will fetch the best matching logger 
+
 ## LogFormatter
 
 The class `LogFormatter` is used to compose an object that specifies the layout of a log entry. 
@@ -157,7 +167,7 @@ the method
 
 `func log(entry : LogManager.LogEntry) -> Void`
 
-must be implemented by subclasses. IN order to get a string representation, the function
+must be implemented by subclasses. In order to get a string representation, the function
 
 `func format(entry : LogManager.LogEntry) -> String`
 
