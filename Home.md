@@ -71,4 +71,75 @@ try! bean["string"].set(foo, value: "hello")
 
 # Logging
 
+Before describing the api we need to elaborate on the different concepts
+* a _log_ is an endpoint where log messages are sent to ( console, file, etc. )
+* every _log_ can reference a _log formatter_ that is used to generate a string representation of a log entry 
+* a _logger_ is a named object that is used to emit log messages and references a list of log's. Every logger is also specified by a _log level_ which filters log entries by comparing the levels.
+* a _log manager_ collects different loggers and is used to retrieve an appropriate logger given a specific name
+
+Logger form a hierarchy whenever two names have a common prefix (usually separated by a '.') . In those cases all associated logs are inherited ( unless specified otherwise ).
+
+When retrieving a logger by name the manager will return the logger with the longest matching prefix.
+
+**Example**: 
+
+Declared loggers are 
+* "" ( the root logger )
+* "com"
+* "com.foo"
+
+When asking for logger named "com.bar" it will return "com"
+Asking for "foo.bar" will return the root logger.
+
+## LogLevel
+
+A log level - `LogManager.Level` - is an enum with the values
+
+* `ALL`
+* `DEBUG`
+* `INFO`
+* `WARN`
+* `ERROR`
+* `FATAL`
+* `OFF`
+
+## LogManager
+
+The central class is `LogManager` wich stores all loggers. A static variable stores a singleton object. Whenever a new instance is created, it will overwrite the singleton. Internally a default manager is created on startup with a root logger without a log.
+
+Retrieving the singleton is done by calling
+
+```swift
+LogManager.getSingleton()
+```
+
+Registering logs is done with the - fluent - function
+
+`registerLogger(path : String, level : Level, logs: [Log] = [], inherit : Bool = true) -> Self`
+
+The parameters are
+* `path`: the path
+* `level`: the level
+* `logs`: a list of associated `Log`'s
+* `inherit`: if `true`, the logger will inherit all logs of its parent ( with the longest prefix )
+
+if not explicitly registered, every log manager will define a root logger ( path="" ) with level `.OFF` and no associated logs.
+
+## Log
+## LogFormatter
+
+The class `LogFormatter` is used to compose an object that specifies the layout of a log entry. 
+The class offers a number of functions that reference individual aspects of a log entry:
+* `func level()`: the level of the logger that emitted the log request
+* `func logger()`: the name of the logger
+* `func thread()`: the name of the current thread
+* `func file()`: the file name of the log request
+* `func function()`: the current function of the log request
+* `func line()`: the line number
+* `func column()`: the column number
+* `func timestamp()`: the timestamp of the log request
+* `func message()`: the log message
+
 # Threading Classes
+
+TODO 
