@@ -28,12 +28,20 @@ once constructed, it offers a number of functions
 * `getProperty(name : String) -> PropertyDescriptor` lookup and return a property by name. It will throw an error, if not found. A subscript operator is provided that calls this method!
 *  `findProperty(name : String) -> PropertyDescriptor?` will return `nil` if the property is not found
 
+In order to analyze a class, this class is currently forced to use the `Mirror` feature of Swift which requires an instance as a mirror argument. Since creating instances based on an `AnyClass`arguments also does not work ( oh boy... ) there is a special protocol
+
+```public protocol Initializable : class {
+    init()
+}```
+ 
+
 A `PropertyDescriptor ` offers the following interface
 * `getName() -> String` return the name
 * `getPropertyType() -> Any.Type` return the property type
 * `get(object: AnyObject!) -> Any?` returns the property value given an object
 * `set(object: AnyObject, value: Any?) throws -> Void` set a property value given an object
 
+I order t
 
 
 # ConfigurationManager
