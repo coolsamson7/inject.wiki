@@ -125,7 +125,6 @@ The parameters are
 
 if not explicitly registered, every log manager will define a root logger ( path="" ) with level `.OFF` and no associated logs.
 
-## Log
 ## LogFormatter
 
 The class `LogFormatter` is used to compose an object that specifies the layout of a log entry. 
@@ -137,9 +136,47 @@ The class offers a number of functions that reference individual aspects of a lo
 * `func function()`: the current function of the log request
 * `func line()`: the line number
 * `func column()`: the column number
-* `func timestamp()`: the timestamp of the log request
+* `func timestamp(pattern : String = "dd/M/yyyy, H:mm:s")`: the timestamp of the log request
 * `func message()`: the log message
 
+Loggers are composed by simply using the `+` operator with a second formatter or a plain string.
+
+**Example**: 
+
+The default log formatter is cerated like this:
+
+`LogFormatter.timestamp() + " [" + LogFormatter.logger() + "] " + LogFormatter.level() + " - " + LogFormatter.message()`
+
+## Log
+
+All logs derive from the base class `Logger.Log`  which offers the constructor
+
+`init(name : String, formatter : LogFormatter? = nil)`
+
+the method 
+
+`func log(entry : LogManager.LogEntry) -> Void`
+
+must be implemented by subclasses. IN order to get a string representation, the function
+
+`func format(entry : LogManager.LogEntry) -> String`
+
+can be called that applies the defined format to the payload data.
+
+Implemented subclasses are:
+
+### ConsoleLog
+TODO 
+### FileLog
+TODO 
+
+### NSLogLog
+
+TODO 
+
+### QueuedLog
+
+TODO 
 # Threading Classes
 
 TODO 
