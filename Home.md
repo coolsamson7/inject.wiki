@@ -93,7 +93,7 @@ Asking for "foo.bar" will return the root logger.
 
 ## LogLevel
 
-A log level - `LogManager.Level` - is an enum with the values
+A log level - `LogManager.Level` - is an enum with the following - sorted - values
 
 * `ALL`
 * `DEBUG`
@@ -133,7 +133,7 @@ Log requests are executed by one the following functions:
 * `func error<T>(@autoclosure message: () -> T, file: String = #file, function: String = #function, line: Int = #line, column: Int = #column) -> Void `
 * `func fatal<T>(@autoclosure message: () -> T, file: String = #file, function: String = #function, line: Int = #line, column: Int = #column) -> Void `
 
-The requests will fetch the best matching logger 
+The requests will fetch the best matching logger and execute the log request if the level of the logger equal or smaller than the requested level.
 
 ## LogFormatter
 
@@ -176,17 +176,38 @@ can be called that applies the defined format to the payload data.
 Implemented subclasses are:
 
 ### ConsoleLog
-TODO 
+ A log that simply calls `print`. The constructor is
+
+`init(name : String, formatter: LogFormatter, synchronize : Bool = true)` with parameters
+* `name`: the name
+* `formatter`: the associated formatter
+* `synchronize`: if `true`, the log entry is synchronized with a `Mutex`
+
 ### FileLog
-TODO 
+
+A log that write to a file. The constructor is:
+
+`init(name : String, fileName : String, formatter: LogFormatter, synchronize : Bool = true) throws` with parameters
+* `name`: the name
+* 'fileName': the file name
+* `formatter`: the associated formatter
+* `synchronize`: if `true`, the log entry is synchronized with a `Mutex`
 
 ### NSLogLog
 
-TODO 
+A log that uses `NSLog(...)`. The constructor is:
+
+`init(name : String, formatter: LogFormatter, synchronize : Bool = true)` with parameters
+* `name`: the name
+* `formatter`: the associated formatter
+* `synchronize`: if `true`, the log entry is synchronized with a `Mutex`
 
 ### QueuedLog
 
-TODO 
+This log is a delegating log the delegates all requests to another log. The constructor is
+
+`init(name : String, delegate : LogManager.Log, queue : dispatch_queue_t? = nil)`
+
 # Threading Classes
 
 TODO 
