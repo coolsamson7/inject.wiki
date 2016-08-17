@@ -11,6 +11,31 @@ In addition to the plain container a number of other concepts - either used by t
 
 # BeanDescriptor
 
+`BeanDescriptor` maintains bean structures by analyzing classes with respect to properties and their corresponding types as well as the superclass hierarchy. In addition it offers reflection features.
+
+A `BeanDescriptor` is created by calling either the class function
+
+`BeanDescriptor.forClass(clazz : AnyClass) throws -> BeanDescriptor` 
+
+or 
+
+`BeanDescriptor.forClass(className : String) throws -> BeanDescriptor`
+
+once constructed, it offers a number of functions
+* `getBeanClass() -> AnyClass` returns the referenced class
+* `getProperties() -> [PropertyDescriptor]` returns a list of elements that describe local properties of the class
+* `getAllProperties() -> [PropertyDescriptor]` returns a list including properties of superclasses
+* `getProperty(name : String) -> PropertyDescriptor` lookup and return a property by name. It will throw an error, if not found. A subscript operator is provided that calls this method!
+*  `findProperty(name : String) -> PropertyDescriptor?` will return `nil` if the property is not found
+
+A `PropertyDescriptor ` offers the following interface
+* `getName() -> String` return the name
+* `getPropertyType() -> Any.Type` return the property type
+* `get(object: AnyObject!) -> Any?` returns the property value given an object
+* `set(object: AnyObject, value: Any?) throws -> Void` set a property value given an object
+
+
+
 # ConfigurationManager
 
 # XMLParser
