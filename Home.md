@@ -125,16 +125,6 @@ The parameters are
 
 if not explicitly registered, every log manager will define a root logger ( path="" ) with level `.OFF` and no associated logs.
 
-Log requests are executed by one the following functions:
-
-* `func info<T>(@autoclosure message: () -> T, file: String = #file, function: String = #function, line: Int = #line, column: Int = #column) -> Void `
-* `func warn<T>(@autoclosure message: () -> T, file: String = #file, function: String = #function, line: Int = #line, column: Int = #column) -> Void `
-* `func debug<T>(@autoclosure message: () -> T, file: String = #file, function: String = #function, line: Int = #line, column: Int = #column) -> Void `
-* `func error<T>(@autoclosure message: () -> T, file: String = #file, function: String = #function, line: Int = #line, column: Int = #column) -> Void `
-* `func fatal<T>(@autoclosure message: () -> T, file: String = #file, function: String = #function, line: Int = #line, column: Int = #column) -> Void `
-
-The requests will fetch the best matching logger and execute the log request if the level of the logger equal or smaller than the requested level.
-
 ## LogFormatter
 
 The class `LogFormatter` is used to compose an object that specifies the layout of a log entry. 
@@ -153,9 +143,15 @@ Loggers are composed by simply using the `+` operator with a second formatter or
 
 **Example**: 
 
-The default log formatter is cerated like this:
+The default log formatter is created like this:
 
 `LogFormatter.timestamp() + " [" + LogFormatter.logger() + "] " + LogFormatter.level() + " - " + LogFormatter.message()`
+
+A static func
+
+`func colorize<T>(object: T, level: LogManager.Level) -> String` 
+
+is implemented that may be used to take advantage of Xcode terminal coloring.
 
 ## Log
 
@@ -189,7 +185,7 @@ A log that write to a file. The constructor is:
 
 `init(name : String, fileName : String, formatter: LogFormatter, synchronize : Bool = true) throws` with parameters
 * `name`: the name
-* 'fileName': the file name
+* `fileName`: the file name
 * `formatter`: the associated formatter
 * `synchronize`: if `true`, the log entry is synchronized with a `Mutex`
 
@@ -206,7 +202,35 @@ A log that uses `NSLog(...)`. The constructor is:
 
 This log is a delegating log the delegates all requests to another log. The constructor is
 
-`init(name : String, delegate : LogManager.Log, queue : dispatch_queue_t? = nil)`
+`init(name : String, delegate : LogManager.Log, queue : dispatch_queue_t? = nil)` with parameters
+* `name`: the name
+* `delegate`: the delegate log
+* `queue`: a `dispatch_queue_t ` that is used to asynchronously trigger the delegate logging. If not supplied an internal serial dispatch queue is created.
+
+**Example**:
+
+```swift
+let logManager = ...
+logManager .registerLogger("", level : .OFF, logs: [QueuedLog(name: "async-console", delegate: ConsoleLog(name: "console", synchronize: false))])
+```
+## Logger
+
+Loggers are retrieved from a manager with the static functions
+
+`func getLogger(forName name : String) -> Logger` or
+`func getLogger(forClass clazz : AnyClass) -> Logger`
+
+The second function will do the lookup with the fully qualified name of the class ( <bundle>.<class> ) 
+
+Log requests are executed by one the following functions:
+
+* `func info<T>(@autoclosure message: () -> T, file: String = #file, function: String = #function, line: Int = #line, column: Int = #column) -> Void `
+* `func warn<T>(@autoclosure message: () -> T, file: String = #file, function: String = #function, line: Int = #line, column: Int = #column) -> Void `
+* `func debug<T>(@autoclosure message: () -> T, file: String = #file, function: String = #function, line: Int = #line, column: Int = #column) -> Void `
+* `func error<T>(@autoclosure message: () -> T, file: String = #file, function: String = #function, line: Int = #line, column: Int = #column) -> Void `
+* `func fatal<T>(@autoclosure message: () -> T, file: String = #file, function: String = #function, line: Int = #line, column: Int = #column) -> Void `
+
+The requests will fetch the best matching logger and execute the log request if the level of the logger equal or smaller than the requested level.
 
 # Threading Classes
 
