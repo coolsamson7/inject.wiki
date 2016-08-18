@@ -511,3 +511,38 @@ A number of simple threading classes are implemented. Please take a look at the 
 * [Promise](http://cocoadocs.org/docsets/inject/0.9.4/Classes/Promise.html)
 
 # Dependency Injection Container
+
+## Basic Idea
+
+The basic idea is to have a central instance that acts as a registry for different objects by storing recipes, that describe how to build them. Every recipe on the other hand may define dependencies on other objects ( by id or by type ) that will be resolved by the container. In order to do that the container will sort the dependency graph topologically, and start building objects starting with objects without dependencies. Resolving dependencies by type will regard the class hierarchy and will as well assure that only one candidate is available.
+
+As soon, as the container is up and running, a simple api is provided that is used to retrieve the stored objects.
+
+Different factors determine the lifecycle of objects
+* object scopes determine how often objects and when are created: a singleton scope will create one instance of any type ( and do that when the container starts ). A prototype scope will create new objects on every request. Other custom scopes may be added that are based on a session concept, etc.
+* lazy objects are created only on demand. ( this is a different concept than the scope! ) 
+
+Let's look at the api
+
+## Environment
+
+`Environment` is the central container. It is created with the constructor
+
+` init(name: String, parent : Environment? = nil) throws`
+
+* `name`: a suitable name
+* `parent`: an optional parent environment.
+
+Whenever a parent is specified all of its definitions and other internals - configuration manager, etc. - are inherited
+
+### Defining Beans
+
+
+### Retrieving Beans
+
+The public api is pretty simple:
+
+* `func getBean<T>(type : T.Type, byId id : String? = nil) throws -> T`
+return a suitable object instance given a type and an optional id.
+* `func getBeansByType(clazz : AnyClass) throws -> [AnyObject]`
+return a list of beans that are assignable to the class.
