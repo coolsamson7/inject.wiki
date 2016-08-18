@@ -1,3 +1,19 @@
+* [Inject](#inject)
+* [BeanDescriptor](#beandescriptor)
+* [ConfigurationManager](#configurationmanager)
+* [XMLParser](#xmlparser)
+* [Logging](#logging)
+  * [LogLevel](#loglevel)
+  * [LogManager](#logmanager)
+  * [LogFormatter](#logformatter)
+  * [Log](#log)
+    * [ConsoleLog](#consolelog)
+    * [FileLog](#filelog)
+    * [NSLogLog](#nsloglog)
+    * [QueuedLog](#queuedlog)
+  * [Logger](#logger)
+* [Threading Classes](#threading-classes)
+
 # Inject
 
 `Inject` is a dependency injection container written in Swift hat implements - most of - the basic features as available in the original `Spring` container. In addition to a xml based configuration it adds a public fluent interface that can be used as well.
