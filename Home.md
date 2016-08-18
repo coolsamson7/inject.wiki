@@ -603,6 +603,17 @@ this function will define a property injection. Given a property name, different
    * `bean` a recursive bean definition
    * `inject` an `InjectBean` instance - that optionally contains an id -. The result is that a the container will find a matching candidate ( and will throw an error if multiple candidates exist ) and inject it 
 
+### XML Configuration
+
+The environment function
+
+`loadXML(data : NSData) throws -> Self`
+
+loads a xml file according to the basic spring syntax. Not supported are
+* constructor injections
+* method injections
+* all property injections other than literal values ( e.g. dictionary... )
+
 ### Configuration
 
 Every environment stores a configuration manager that keeps track of different configuration sources and will return configuration values ( via api or within xml ). 
