@@ -160,7 +160,18 @@ public protocol ConfigurationSource {
 }
 ```
 
-defines a source of configuration values
+defines a source of configuration values.
+
+#### ProcessInfoConfigurationSource
+
+`ProcessInfoConfigurationSource` is a source that collects process info values ( `NSProcessInfo.processInfo()` ) 
+
+#### PlistConfigurationSource
+
+`PlistConfigurationSource ` is a source that reads a plist file. The constructor is
+
+`init(name : String)` where
+* `name`: is the file name excluding the ".plist" which will be looked up in the main bundle
 
 ### ConfigurationManager
 
