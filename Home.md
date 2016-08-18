@@ -624,6 +624,38 @@ this function will define a property injection. Given a property name, different
    * `bean` a recursive bean definition
    * `inject` an `InjectBean` instance - that optionally contains an id -. The result is that a the container will find a matching candidate ( and will throw an error if multiple candidates exist ) and inject it 
 
+Another possibility to store injection information is to attach it the the bean itself by manipulating the corresponding bean descriptor. For this purpose a protocol
+
+```Swift
+/// this protocol defines a callback function that will be invoked by the bean descriptor whnever it analyzes an object of this type.
+public protocol ClassInitializer {
+    /// implement any code to add information to the bean descriptor
+    func initializeClass() -> Void
+}
+```
+
+has been defined that gives the programmer the chance to modify bean descriptor information
+
+**Example**:
+
+```Swift
+class Bar : NSObject, ClassInitializer {
+   // MARK: instance data
+
+   var foo : Foo?
+
+   ...
+
+   // MARK: implement ClassInitializer
+
+     func initializeClass() {
+        try! BeanDescriptor.forClass(Bar.self).getProperty("foo").inject(InjectBean()) // or InjectBean(id: "bar")
+    }
+} 
+```
+
+`inject` will tell the environment to respect this injection as well!
+
 ### XML Configuration
 
 The environment function
