@@ -502,3 +502,6 @@ A number of simple threading classes are implemented. Please take a look at the 
 * [Future](http://cocoadocs.org/docsets/inject/0.9.4/Classes/Future.html)
 * [ThreadLocal](http://cocoadocs.org/docsets/inject/0.9.4/Classes/ThreadLocal.html)
 * [Promise](http://cocoadocs.org/docsets/inject/0.9.4/Classes/Promise.html)
+
+# Dependency Injection Container
+
