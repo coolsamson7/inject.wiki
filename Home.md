@@ -543,6 +543,25 @@ The basic - fluent - function to define a bean is
 
 This inner class is created by different `bean(...)` functions and in turn offers an api, that can be used to add additional configuration options such as property declarations. 
 
+**Example**:
+
+```Swift
+let environment = try Environment(name: "environment")
+try parent
+   .define(environment.bean(Foo, id: "foo")
+      .property("id", value: "foo")
+      .property("number", value: 1))
+
+   .define(environment.bean(Bar.self)
+      .property("id", value: "bar")
+      .property("age", value: 4711))
+```
+
+Let's look at the possible parameters of every bean
+
+
+The following functions are provided
+
 * `bean(instance : AnyObject, id : String? = nil) -> Environment.BeanDeclaration`
 Create a singleton - non lazy - bean by passing a constructed object and an optional id
 * `bean(className : String, id : String? = nil, lazy : Bool = false, abstract : Bool = false) throws -> Environment.BeanDeclaration`
