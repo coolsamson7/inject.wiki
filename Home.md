@@ -36,11 +36,11 @@ public protocol Initializable : class {
 }
 ```
 
-that the corresponding classes need to implement! `NSObject` already implements this protocol.
+that the corresponding classes need to implement! `NSObject` is already extended with this protocol, btw.!
  
 A `PropertyDescriptor ` offers the following interface
 * `getName() -> String` return the name
-* `getPropertyType() -> Any.Type` return the property type. If the original type is an `Optional`, the delegate too is stored here.
+* `getPropertyType() -> Any.Type` return the property type. If the original type is an `Optional`, the delegate is stored here, while an optional flag stores the information.
 * `get(object: AnyObject!) -> Any?` returns the property value given an object
 * `set(object: AnyObject, value: Any?) throws -> Void` set a property value given an object
 
@@ -68,6 +68,139 @@ try! bean["string"].set(foo, value: "hello")
 # ConfigurationManager
 
 # XMLParser
+
+Usually there are two types of xml parsers:
+* callback based ( SAX parser )
+* dom based
+
+While handling with callbacks is a mess, the dom approach is also not the best solution, since dealing with anonymous elements is still pretty clumsy. The approach here offers a simple mapping from xml to user defined classes, which can be traversed in a second step. 
+
+The class 
+
+`XMLParser`  
+
+offers the function
+
+`register(classes : ClassDefinition...) -> Self`  
+
+for this purpose which takes a number of `ClassDefinition`instances that describe the mapping of an individual class and is constructed by calling the class func
+
+`func mapping(clazz: AnyClass, element : String) -> ClassDefinition`
+
+where `element` is the xml element name.
+
+This class in turn offers the func 
+
+` func property(property : String, xml : String? = nil, conversion : Conversion? = nil) throws -> ClassDefinition`
+
+that is used to define property mappings. The parameters are
+
+* `property`: the property name of the corresponding class
+* `xml`: the xml name. If not specified, it will be the property name
+* `conversion`: An optional conversion between a string and the expected property type
+
+If not provided a number of internal conversions are applied. This covers
+* all numeric types
+* boolean type
+
+Declared properties are recognized both as elements or attributes!
+
+Once the parser is configured the following func will trigger the parsing and return the root object
+
+`public func parse(data : NSData) throws -> AnyObject?` 
+
+Lets look at a simple example:
+
+```Swift
+class Define : NSObject {
+   // MARK: instance data
+        
+   var namespace : String?
+   var key : String?
+   var type : String?
+   var value : String?  
+}
+
+...
+
+let parser = XMLParser()
+
+parser.register(  
+            mapping(Define.self, element: "configuration:define")
+                .property("namespace")
+                .property("key")
+                .property("type")
+                .property("value")
+)
+
+let data = ...
+let define = parser.parse(data) as! Define.self
+```
+A number of protocols are defined that - attached to classes - will control the parse process. These are
+
+```Swift
+public protocol Ancestor {
+    func addChild(child : AnyObject) -> Void
+}
+```
+If this protocol is implemented, any child nodes are attached to the direct parent
+
+```Swift
+public protocol OriginAware {
+    var origin : Origin? { get set }
+}
+```
+If this protocol is implemented, the line and column information - in form of a `Origin` struct - is passed to the class.
+
+```Swift
+public protocol AttributeContainer {
+    subscript(name: String) -> AnyObject { get set }
+}
+```
+If this protocol is implemented, all attributes which are not mapped to properties will be passed to the setter! 
+
+**Example**: 
+```Swift
+class Configuration : NSObject, Ancestor, NamespaceAware, OriginAware {
+        // MARK: instance data
+        
+        var _namespace : String?
+        var _origin : Origin?
+        var configurationNamespace : String?
+        
+        var definitions = [Define]()
+        
+        // Ancestor
+        
+        func addChild(child : AnyObject) -> Void {
+            if let define = child as? Define {
+                definitions.append(define)
+            }
+        }
+        
+        // OriginAware
+        
+        var origin : Origin? {
+            get {
+                return _origin
+            }
+            set {
+                _origin = newValue
+            }
+        }
+        
+        // NamespaceAware
+        
+        var namespace : String? {
+            get {
+                return _namespace
+            }
+            set {
+                _namespace = newValue
+            }
+        }
+    }
+```
 
 # Logging
 
@@ -118,12 +251,14 @@ Registering logs is done with the - fluent - function
 `registerLogger(path : String, level : Level, logs: [Log] = [], inherit : Bool = true) -> Self`
 
 The parameters are
-* `path`: the path
+* `path`: the path, a "." separated string
 * `level`: the level
 * `logs`: a list of associated `Log`'s
-* `inherit`: if `true`, the logger will inherit all logs of its parent ( with the longest prefix )
+* `inherit`: if `true`, the logger will inherit all logs of its parent
 
 if not explicitly registered, every log manager will define a root logger ( path="" ) with level `.OFF` and no associated logs.
+
+Loggers from a hierarchy by analyzing the constituents of the path. A logger "com.foo.bar" is a child of "com.foo". All loggers are children of the root logger ( path = "" ) 
 
 ## LogFormatter
 
@@ -147,11 +282,11 @@ The default log formatter is created like this:
 
 `LogFormatter.timestamp() + " [" + LogFormatter.logger() + "] " + LogFormatter.level() + " - " + LogFormatter.message()`
 
-A static func
+For color lovers: A static func
 
 `func colorize<T>(object: T, level: LogManager.Level) -> String` 
 
-is implemented that may be used to take advantage of Xcode terminal coloring.
+is implemented that may be used to take advantage of Xcode terminal coloring! ( Though it is not part of the standard logger implementations )
 
 ## Log
 
@@ -172,6 +307,7 @@ can be called that applies the defined format to the payload data.
 Implemented subclasses are:
 
 ### ConsoleLog
+
  A log that simply calls `print`. The constructor is
 
 `init(name : String, formatter: LogFormatter, synchronize : Bool = true)` with parameters
@@ -200,7 +336,7 @@ A log that uses `NSLog(...)`. The constructor is:
 
 ### QueuedLog
 
-This log is a delegating log the delegates all requests to another log. The constructor is
+This log is a _delegating_ log the delegates all requests to another log. The constructor is
 
 `init(name : String, delegate : LogManager.Log, queue : dispatch_queue_t? = nil)` with parameters
 * `name`: the name
@@ -220,7 +356,7 @@ Loggers are retrieved from a manager with the static functions
 `func getLogger(forName name : String) -> Logger` or
 `func getLogger(forClass clazz : AnyClass) -> Logger`
 
-The second function will do the lookup with the fully qualified name of the class ( <bundle>.<class> ) 
+The second function will do the lookup with the fully qualified name of the class ( which is the bundle name + "." + class name ) 
 
 Log requests are executed by one the following functions:
 
@@ -231,6 +367,10 @@ Log requests are executed by one the following functions:
 * `func fatal<T>(@autoclosure message: () -> T, file: String = #file, function: String = #function, line: Int = #line, column: Int = #column) -> Void `
 
 The requests will fetch the best matching logger and execute the log request if the level of the logger equal or smaller than the requested level.
+
+Since the `message` is declared as an auto closure, the following expression is valid:
+
+`logger.warn("ouch!")`
 
 # Threading Classes
 
