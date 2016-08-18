@@ -619,16 +619,149 @@ is used to retrieve values.
 
 ### Reflection Requirements
 
-As explained different 
+Depending on the exact configuration, reflection may be used or not. 
+Any property definition will make use of a reflection feature in order to set the property value. In the current Swift version ( 2.x ) this requires the objects to derive from `NSObject`!
+
+In all other cases at least the bean structure needed to be determined - see the chapter on `BeanDescriptor`'s -. The requirement here is that a prototype objects needs to be constructed in order to analyze ist structure. The default is to look for a `Initializable` protocol that simply defines a `init()`constructor.
+( Or by calling the `BeanDescriptor` constructor in advance given an instance )
 
 ### Abstract Beans
 
+An abstract bean defines a construction template which may be completed or altered by child beans.
+
+**Example**:
+
+```Swift
+let environment = Environment()
+
+environment
+   .define(environment.bean(Bar.self, id: "bar-template", abstract: true)
+      .property("flavor", value: "vanilla")
+
+   .define(environment.bean(Bar.self, id: "bar-1", parent: "bar-template")
+      .property("id", value: "1")
+
+   .define(environment.bean(Bar.self, id: "bar-1", parent: "bar-template")
+      .property("id", value: "2")
+)
+
+let bar = environmet.getBean(Bar.self, byId: "bar-1")
+```
+
+The property "flavor" is inherited in the example, while "id" is separately set.
+
 ### Bean Scopes
+
+A bean scope defines the lifecycle of beans and ist define be the following protocol.
+
+```Swift
+public protocol BeanScope {
+    /// the name of the scope
+    var name : String {
+        get
+    }
+
+    /// prepare a bean declaration of an environment after validation
+    /// specific implementing classes may use this callback to create instacnes on demand
+    /// - Parameter bean: the `BeanDeclaration`
+    /// - Parameter factory: the factory that cerates an instance
+    func prepare(bean : Environment.BeanDeclaration, factory : BeanFactory) throws
+
+    /// return a new or possibly cached instance given the bean declaration
+    /// - Parameter bean: the `BeanDeclaration`
+    /// - Parameter factory: the factory that cerates an instance
+    func get(bean : Environment.BeanDeclaration, factory : BeanFactory) throws -> AnyObject
+
+    /// execute any cleanup code after a scope has ended. ( e.g. after session removal )
+    func finish()
+}
+```
+
+Builtin scopes are
+* "singleton"
+whenever a bean is created that instance is cached as a singleton
+* "prototype"
+whenever a bean is requested a new instance will be created.
+
+If new scopes need to be implemented the environment function
+
+`registerScope(scope : beanScope) -> Self`
+
+needs to be called.
+
+### BeanPostProcessor
+
+All beans of type 
+
+```Swift
+protocol BeanPostProcessor {
+    // post process the given object
+    // - Parameter bean: the bean
+    // - Returns: the possibly modified object
+    // - Throws any error
+    func process(bean : AnyObject) throws -> AnyObject
+}
+```
+will be called by the container giving it the possibility to modify or completely replace an instance ( e.g. proxy ). Different post processors are possible. The order is defined by the definition order!
 
 ### Lifecycle
 
-### BeanFactory
+All classes that implement the following protocol
 
+```Swift
+public protocol Bean {
+    /// called after the instance is constructed including all injections
+    func postConstruct() throws -> Void ;
+}
+```
+will get called after all injections and prost processors have been executed.
+
+### FactoryBean
+
+The following protocol
+
+```Swift
+public protocol FactoryBean {
+    /// create the corresponding bean
+    /// - Returns: the bean instance
+    /// - Throws: any possible error
+    func create() throws -> AnyObject
+}
+```
+
+may be implemented and is used to create instances of the target type ( which needs to be part of the definition ).
+
+**Example**:
+
+```Swift
+class BarFactoryBean: NSObject, FactoryBean {
+   // MARK: instance data
+
+   var flavor : String = ""
+ 
+   // MARK: implement FactoryBean
+
+    func create() throws -> AnyObject {
+        let result = Bar()
+
+        result.flavor = flavor
+
+        return result
+    }
+}
+
+...
+
+
+let environment = Environment()
+
+environment.define(environment.bean(BarFactoryBean.self)
+   .property("flavor", value: "vanilla")
+   .target(Bar.self)
+)
+
+let bar = environmet.getBean(Bar.self) // this is created by the factory
+```
 ### Retrieving Beans
 
 The public api is pretty simple:
