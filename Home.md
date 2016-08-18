@@ -39,10 +39,14 @@ or
 
 once constructed, it offers a number of functions
 * `getBeanClass() -> AnyClass` returns the referenced class
+* `getSuperBean() -> BeanDescriptor?` the descriptor of the direct superclass, if any
+* `getSubBeans() -> [BeanDescriptor]` list of direct inherited classes
 * `getProperties() -> [PropertyDescriptor]` returns a list of elements that describe local properties of the class
 * `getAllProperties() -> [PropertyDescriptor]` returns a list including properties of superclasses
 * `getProperty(name : String) -> PropertyDescriptor` lookup and return a property by name. It will throw an error, if not found. A subscript operator is provided that calls this method!
 *  `findProperty(name : String) -> PropertyDescriptor?` will return `nil` if the property is not found
+
+**Warning**: the func `getSubBeans()` returns only instances with respect to already analyzed classes, since Swift does not offer any functions to retrieve subclasses ( Only superclasses work ). This may cause some strange effects!
 
 In order to analyze a class, this class is currently forced to use the `Mirror` feature of Swift which requires an instance as a mirror argument. Since creating instances based on an `AnyClass` arguments also does not work ( oh boy... ) there is a special protocol
 
@@ -54,9 +58,12 @@ public protocol Initializable : class {
 
 that the corresponding classes need to implement! `NSObject` is already extended with this protocol, btw.!
  
+The other possibility is to simply call the constructor with a already constructed instance. This all analyze the class and all superclasses.
+ 
 A `PropertyDescriptor ` offers the following interface
 * `getName() -> String` return the name
 * `getPropertyType() -> Any.Type` return the property type. If the original type is an `Optional`, the delegate is stored here, while an optional flag stores the information.
+* `isOptional() -> Bool` return `true`, if the original type was optional
 * `get(object: AnyObject!) -> Any?` returns the property value given an object
 * `set(object: AnyObject, value: Any?) throws -> Void` set a property value given an object
 
@@ -504,4 +511,3 @@ A number of simple threading classes are implemented. Please take a look at the 
 * [Promise](http://cocoadocs.org/docsets/inject/0.9.4/Classes/Promise.html)
 
 # Dependency Injection Container
-
