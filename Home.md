@@ -548,7 +548,7 @@ This inner class is created by different `bean(...)` functions and in turn offer
 ```Swift
 let environment = try Environment(name: "environment")
 try parent
-   .define(environment.bean(Foo, id: "foo")
+   .define(environment.bean(Foo.self, id: "foo")
       .property("id", value: "foo")
       .property("number", value: 1))
 
@@ -559,6 +559,14 @@ try parent
 
 Let's look at the possible parameters of every bean
 
+| Name  | Description |
+| ------------- | ------------- |
+| class  | the class of the bean.  |
+| id | an optional id that may be used to reference specific instances  |
+| lazy| boolean value. if `true`, the instance will be created on demand |
+| abstract | the bean declaration is only a template and will not be instantiated |
+| scope | the scope will determine the lifecycle of beans. Builtin scopes are "singleton" and "prototype". Others may be added |
+| factory | the factory will create instances. Depending on the configuration, different flavors exist. ( e.g. call init, call closure, return value, etc. ) |
 
 The following functions are provided
 
