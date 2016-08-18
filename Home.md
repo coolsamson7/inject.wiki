@@ -570,11 +570,64 @@ Let's look at the possible parameters of every bean
 
 The following functions are provided
 
-* `bean(instance : AnyObject, id : String? = nil) -> Environment.BeanDeclaration`
-Create a singleton - non lazy - bean by passing a constructed object and an optional id
-* `bean(className : String, id : String? = nil, lazy : Bool = false, abstract : Bool = false) throws -> Environment.BeanDeclaration`
-Create a bean given the - fully qualified - class name, an optional id, and parameters for 
+* `func bean(instance : AnyObject, id : String? = nil) -> Environment.BeanDeclaration`
+Specify a singleton - non lazy - bean by passing a constructed object and an optional id
+* `func bean(className : String, id : String? = nil, lazy : Bool = false, abstract : Bool = false) throws -> Environment.BeanDeclaration`
+Specify a bean given the - fully qualified - class name, an optional id, and parameters for the lazy and abstract attributes
+* `func bean<T>(clazz : T.Type, id : String? = nil, lazy : Bool = false, abstract : Bool = false, factory : (() throws -> T)? = nil)`
+Specify a bean with the appropriate type by passing a factory closure function.
 
+The `Environment.BeanDeclaration` offers a number of additional fluent functions
+
+* `func id(id : String) -> Self`
+set the id
+* `func lazy(lazy : Bool = true) -> Self`
+set the lazy attribute
+* `func abstract(abstract : Bool = true) -> Self`
+set the abstract attribute
+* `func parent(parent : String) -> Self`
+set the id of an abstract bean definition that acts as a template
+* `func scope(scope : BeanScope) -> Self`
+set the bean scope. In order to retrieve it the environment defines the function `scope(scopeName : String)`
+* `func requires(id id: String) -> Self`
+specifies that this bean needs to be constructed after specified bean given the id
+* `func requires(class clazz: AnyClass) -> Self`
+specifies that this bean needs to be constructed after a bean of the specified type
+* `func target(clazz : AnyClass) throws -> Self`
+this will determine the target class for `FactoryBean`'s.
+* `func property(name: String, value : Any? = nil, ref : String? = nil, resolve : String? = nil, bean : BeanDeclaration? = nil, inject : InjectBean? = nil)`
+this function will define a property injection. Given a property name, different parameters determine the injection type. Only one of the following optional parameters may be specified:
+   * `value` a value
+   * `ref` the id of a referenced bean 
+   * `resolve` a string that contains configuration placeholder that will be resolved with the internal configuration manager and possibly converted to the expected type
+   * `bean` a recursive bean definition
+   * `inject` an `InjectBean` instance - that optionally contains an id -. The result is that a the container will find a matching candidate ( and will throw an error if multiple candidates exist ) and inject it 
+
+### Configuration
+
+Every environment stores a configuration manager that keeps track of different configuration sources and will return configuration values ( via api or within xml ). 
+
+The environment function 
+
+`addConfigurationSource(source : ConfigurationSource)` 
+
+may be used to add different sources. On the other hand the public function
+
+` getValue<T>(type : T.Type, namespace : String = "", key : String, defaultValue: T? = nil, scope : Scope? = nil) throws -> T`
+
+is used to retrieve values. 
+
+### Reflection Requirements
+
+As explained different 
+
+### Abstract Beans
+
+### Bean Scopes
+
+### Lifecycle
+
+### BeanFactory
 
 ### Retrieving Beans
 
