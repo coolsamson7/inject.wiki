@@ -537,6 +537,17 @@ Whenever a parent is specified all of its definitions and other internals - conf
 
 ### Defining Beans
 
+The basic - fluent - function to define a bean is
+
+`func define(declaration : Environment.BeanDeclaration) throws -> Environment`
+
+This inner class is created by different `bean(...)` functions and in turn offers an api, that can be used to add additional configuration options such as property declarations. 
+
+* `bean(instance : AnyObject, id : String? = nil) -> Environment.BeanDeclaration`
+Create a singleton - non lazy - bean by passing a constructed object and an optional id
+* `bean(className : String, id : String? = nil, lazy : Bool = false, abstract : Bool = false) throws -> Environment.BeanDeclaration`
+Create a bean given the - fully qualified - class name, an optional id, and parameters for 
+
 
 ### Retrieving Beans
 
