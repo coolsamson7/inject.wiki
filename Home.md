@@ -30,9 +30,10 @@
       * [Reflection Requirements](#reflection-requirements)
       * [Abstract Beans](#abstract-beans)
       * [Bean Scopes](#bean-scopes)
-      * [BeanPostProcessor](#beanpostprocessor)
+      * [Bean Post Processors](#bean-post-processors)
       * [Lifecycle](#lifecycle)
-      * [FactoryBean](#factorybean)
+      * [Factory Beans](#factory-beans)
+      * [Environment Startup](#environment-startup)
       * [Retrieving Beans](#retrieving-beans)
 
 # Inject
@@ -628,9 +629,9 @@ Another possibility to store injection information is to attach it the the bean 
 
 ```Swift
 /// this protocol defines a callback function that will be invoked by the bean descriptor whnever it analyzes an object of this type.
-public protocol ClassInitializer {
+public protocol BeanDescriptorInitializer {
     /// implement any code to add information to the bean descriptor
-    func initializeClass() -> Void
+    func initializeBeanDescriptor(beanDescriptor : BeanDescriptor) -> Void
 }
 ```
 
@@ -639,17 +640,17 @@ has been defined that gives the programmer the chance to modify bean descriptor 
 **Example**:
 
 ```Swift
-class Bar : NSObject, ClassInitializer {
+class Bar : NSObject, BeanDescriptorInitializer {
    // MARK: instance data
 
    var foo : Foo?
 
    ...
 
-   // MARK: implement ClassInitializer
+   // MARK: implement BeanDescriptorInitializer
 
-     func initializeClass() {
-        try! BeanDescriptor.forClass(Bar.self).getProperty("foo").inject(InjectBean()) // or InjectBean(id: "bar")
+     func initializeBeanDescriptor(beanDescriptor :  BeanDescriptor) {
+        beanDescriptor["foo"].inject(InjectBean()) // or InjectBean(id: "bar")
     }
 } 
 ```
@@ -753,7 +754,7 @@ If new scopes need to be implemented the environment function
 
 needs to be called.
 
-### BeanPostProcessor
+### Bean Post Processors
 
 All beans of type 
 
@@ -768,7 +769,7 @@ protocol BeanPostProcessor {
 ```
 will be called by the container giving it the possibility to modify or completely replace an instance ( e.g. proxy ). Different post processors are possible. The order is defined by the definition order!
 
-### Lifecycle
+### Lifecycle Callbacks
 
 All classes that implement the following protocol
 
@@ -780,7 +781,19 @@ public protocol Bean {
 ```
 will get called after all injections and prost processors have been executed.
 
-### FactoryBean
+All classes that implement the following protocol
+
+```Swift
+protocol EnvironmentAware {
+    /// the setter will be called by the environment
+
+    var environment: Environment? { get set }
+}
+```
+
+will be notified by the container about the current environment. 
+
+### Factory Beans
 
 The following protocol
 
@@ -824,13 +837,34 @@ environment.define(environment.bean(BarFactoryBean.self)
    .target(Bar.self)
 )
 
-let bar = environmet.getBean(Bar.self) // this is created by the factory
+let bar = environment.getBean(Bar.self) // this is created by the factory
 ```
+
+### Environment Startup
+
+An environment will startup, if any one of the functions that retrieve beans is called or if the function
+
+`startup()`
+
+is called manually.
+
+The following steps occur:
+* all definitions are analyzed with respect to their dependencies. A dependency is established be one of the following constructs
+   * injection as expressed in the bean descriptor 
+   * explicit dependency expressed by `requires(...)` or `dependsOn()`, `ref()` or `bean()`
+* the resulting graph is sorted topologically and traversed starting with beans without dependencies. Every bean that with singleton scope which are not lazy are resolved - e.g. constructed - directly.
+* the construction process involves
+   * the creation of the instance 
+   * execution of all property injections
+   * execution of all prost processors. The environment self is a prost processor which includes the steps
+      * execution of injections
+      * callback execution for the protocols `Bean` and `EnvironmentAware`
+
 ### Retrieving Beans
 
 The public api is pretty simple:
 
 * `func getBean<T>(type : T.Type, byId id : String? = nil) throws -> T`
 return a suitable object instance given a type and an optional id.
-* `func getBeansByType(clazz : AnyClass) throws -> [AnyObject]`
+* `func getBeansByType(type : Any.Type) throws -> [AnyObject]`
 return a list of beans that are assignable to the class.
