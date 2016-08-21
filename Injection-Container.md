@@ -447,6 +447,9 @@ environment
 
 ```
 
-****
- 
+** Timing **
+
+The container - or rather the `BeanDescriptor` - will know about subclasses and implementing classes as soon as the corresponding descriptor of a subclass is created. When he container is starting up it will create all non lazy singletons and will create the appropriate bean descriptors on the fly.
+
+If a subclass relationship is not known - "no candidate found for <x>" - this may be due to the fact that the requests bean is lazy and. The solution is to force the class `BeanDescriptor` to create the appropriate instance. ( e.g. manual constructor call ) 
   
