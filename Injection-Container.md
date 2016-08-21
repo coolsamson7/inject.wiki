@@ -2,7 +2,6 @@
 
   * [Inject](#inject)
   * [BeanDescriptor](#beandescriptor)
-  * [Threading Classes](#threading-classes)
   * [Dependency Injection Container](#dependency-injection-container)
     * [Basic Idea](#basic-idea)
     * [Environment](#environment)
