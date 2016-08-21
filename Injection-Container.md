@@ -2,7 +2,6 @@
 
 * [Overview](#overview)
 * [BeanDescriptor](#beandescriptor)
-* [Basic Idea](#basic-idea)
 * [Environment](#environment)
 * [Defining Beans](#defining-beans)
 * [XML Configuration](#xml-configuration)
@@ -18,17 +17,15 @@
 
 # Overview
 
-
-
-# Basic Idea
-
-The basic idea is to have a central instance that acts as a registry for different objects by storing recipes, that describe how to build them. Every recipe on the other hand may define dependencies on other objects ( by id or by type ) that will be resolved by the container. In order to do that the container will sort the dependency graph topologically, and start building objects starting with objects without dependencies. Resolving dependencies by type will regard the class hierarchy and will as well assure that only one candidate is available.
+The basic idea of this dependency injection container is to have a central instance that acts as a registry for different objects by storing recipes, that describe how to build them. Every recipe on the other hand may define dependencies on other objects ( by id or by type ) that will be resolved by the container. In order to do that the container will sort the dependency graph topologically, and start building objects starting with objects without dependencies. Resolving dependencies by type will regard the class hierarchy and will as well assure that only one candidate is available.
 
 As soon, as the container is up and running, a simple api is provided that is used to retrieve the stored objects.
 
 Different factors determine the lifecycle of objects
 * object scopes determine how often objects and when are created: a singleton scope will create one instance of any type ( and do that when the container starts ). A prototype scope will create new objects on every request. Other custom scopes may be added that are based on a session concept, etc.
 * lazy objects are created only on demand. ( this is a different concept than the scope! ) 
+
+Before we continue with the container itself, we need to explain the concept how structural information of beans are analyzed and collected, since all other mechanisms rely on this concept
 
 # BeanDescriptor
 
@@ -93,14 +90,6 @@ let bean = try BeanDescriptor.forClass(Foo.self)
 
 try! bean["string"].set(foo, value: "hello")
 ```
-
-# Dependency Injection Container
-
-## Basic Idea
-
-
-
-Let's look at the api
 
 ## Environment
 
