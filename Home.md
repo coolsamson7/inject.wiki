@@ -516,11 +516,11 @@ Since the `message` is declared as an auto closure, the following expression is 
 # Threading Classes
 
 A number of simple threading classes are implemented. Please take a look at the corresponding API
-* [Semaphore](http://cocoadocs.org/docsets/inject/0.9.4/Classes/Semaphore.html) 
-* [Condition](http://cocoadocs.org/docsets/inject/0.9.4/Classes/Condition.html)
-* [Future](http://cocoadocs.org/docsets/inject/0.9.4/Classes/Future.html)
-* [ThreadLocal](http://cocoadocs.org/docsets/inject/0.9.4/Classes/ThreadLocal.html)
-* [Promise](http://cocoadocs.org/docsets/inject/0.9.4/Classes/Promise.html)
+* [Semaphore](http://cocoadocs.org/docsets/inject/1.0.1/Classes/Semaphore.html) 
+* [Condition](http://cocoadocs.org/docsets/inject/1.0.1/Classes/Condition.html)
+* [Future](http://cocoadocs.org/docsets/inject/1.0.1/Classes/Future.html)
+* [ThreadLocal](http://cocoadocs.org/docsets/inject/1.0.1/Classes/ThreadLocal.html)
+* [Promise](http://cocoadocs.org/docsets/inject/1.0.1/Classes/Promise.html)
 
 # Dependency Injection Container
 
