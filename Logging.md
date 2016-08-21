@@ -1,5 +1,17 @@
+# Table of contents
 
-# Logging
+* [Overview](#overview)
+* [LogLevel](#loglevel)
+* [LogManager](#logmanager)
+* [LogFormatter](#logformatter)
+* [Log](#log)
+   * [ConsoleLog](#consolelog)
+   * [FileLog](#filelog)
+   * [NSLogLog](#nsloglog)
+   * [QueuedLog](#queuedlog)
+* [Logger](#logger)
+
+# Overview
 
 Before describing the api we need to elaborate on the different concepts
 * a _log_ is an endpoint where log messages are sent to ( console, file, etc. ). Also knowns as `Appender` ( never liked that name :-) )
@@ -79,17 +91,15 @@ The default log formatter is created like this:
 
 `LogFormatter.timestamp() + " [" + LogFormatter.logger() + "] " + LogFormatter.level() + " - " + LogFormatter.message()`
 
-For color lovers: A static func
-
-`func colorize<T>(object: T, level: LogManager.Level) -> String` 
-
-is implemented that may be used to take advantage of Xcode terminal coloring! ( Though it is not part of the standard logger implementations )
-
 ## Log
 
 All logs derive from the base class `Logger.Log`  which offers the constructor
 
-`init(name : String, formatter : LogFormatter? = nil)`
+`init(name : String, formatter : LogFormatter? = nil, colorize: Bool = false)`
+
+* `name`: the name of the log
+* `formatter`: the optional formatter
+* `colorize`: if `true`, the output will take advantage of the Xcode terminal coloring.
 
 the method 
 
