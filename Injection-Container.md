@@ -5,7 +5,7 @@
 * [Environment](#environment)
 * [Defining Beans](#defining-beans)
 * [XML Configuration](#xml-configuration)
-* [Configuration](#configuration-1)
+* [Configuration](#configuration)
 * [Reflection Requirements](#reflection-requirements)
 * [Abstract Beans](#abstract-beans)
 * [Bean Scopes](#bean-scopes)
@@ -221,9 +221,16 @@ The environment function
 
 `addConfigurationSource(source : ConfigurationSource)` 
 
-may be used to add different sources. On the other hand the public function
+may be used to add different sources. The other possibility is to add manual configuration values which is done like this:
 
-` getValue<T>(type : T.Type, namespace : String = "", key : String, defaultValue: T? = nil, scope : Scope? = nil) throws -> T`
+```Swift
+ environment.define(environment.define.settings()
+              .setValue(key: "key", value: 4711))
+``
+
+On the other hand the public function
+
+` getConfigurationValue<T>(type : T.Type, namespace : String = "", key : String, defaultValue: T? = nil, scope : Scope? = nil) throws -> T`
 
 is used to retrieve values. 
 
