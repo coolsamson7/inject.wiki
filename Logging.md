@@ -2,12 +2,12 @@
 # Logging
 
 Before describing the api we need to elaborate on the different concepts
-* a _log_ is an endpoint where log messages are sent to ( console, file, etc. )
+* a _log_ is an endpoint where log messages are sent to ( console, file, etc. ). Also knowns as `Appender` ( never liked that name :-) )
 * every _log_ can reference a _log formatter_ that is used to generate a string representation of a log entry 
 * a _logger_ is a named object that is used to emit log messages and references a list of log's. Every logger is also specified by a _log level_ which filters log entries by comparing the levels.
 * a _log manager_ collects different loggers and is used to retrieve an appropriate logger given a specific name
 
-Logger form a hierarchy whenever two names have a common prefix (usually separated by a '.') . In those cases all associated logs are inherited ( unless specified otherwise ).
+Logger form a hierarchy whenever two - "." separated - names share the same prefix. In those cases all associated logs are inherited ( unless specified otherwise ).
 
 When retrieving a logger by name the manager will return the logger with the longest matching prefix.
 
