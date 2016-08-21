@@ -413,3 +413,40 @@ The public api is pretty simple:
 return a suitable object instance given a type and an optional id.
 * `func getBeansByType(type : Any.Type) throws -> [AnyObject]`
 return a list of beans that are assignable to the class.
+
+The `getBean()` function will respect class hierarchies as well as protocols. Requesting an object with no result will try to check all inherited classes or implementing classes in case of a protocol parameter.
+
+Some remarks on this feature:
+
+**Protocols**
+
+Correlations between classes and protocols have to be specified manually. ( Swift does not help here )
+This can be done by adding specific code to the class itself:
+
+```Swift
+class Swift : Initializable {
+        // Initializable
+
+        required init() {
+        }
+
+        // implement BeanDescriptorInitializer
+
+        func initializeBeanDescriptor(beanDescriptor : BeanDescriptor) {
+            try! beanDescriptor.implements(Initializable.self)
+        }
+    }
+```
+
+or by adding it to a bean declaration
+
+```Swift
+environment
+   .define(environment.bean(Swift.self, factory: Swift.init)
+      .implements(Initializable.self))
+
+```
+
+****
+ 
+  
