@@ -9,7 +9,6 @@
         * [ProcessInfoConfigurationSource](#processinfoconfigurationsource)
         * [PlistConfigurationSource](#plistconfigurationsource)
       * [ConfigurationManager](#configurationmanager)
-  * [XMLParser](#xmlparser)
   * [Threading Classes](#threading-classes)
   * [Dependency Injection Container](#dependency-injection-container)
     * [Basic Idea](#basic-idea)
