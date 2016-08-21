@@ -460,3 +460,22 @@ The container - or rather the `BeanDescriptor` - will know about subclasses and 
 
 If a subclass relationship is not known - "no candidate found for <x>" - this may be due to the fact that the requests bean is lazy and. The solution is to force the class `BeanDescriptor` to create the appropriate instance. ( e.g. manual constructor call ) 
   
+# Injections
+
+Since Swift does not allow for user defined attributes which could be used to define injections ( such as the `@Inject` in Java ) we have to do it differently. 
+
+Since `BeanDescriptor` is a class that collects structural information about classes, the concept has been extended.
+
+First of all, all injections are expressed by classes that subclass
+
+`Inject`
+
+This specific subclass will organize the required payload for the injection process.
+
+Attaching the instance to a property is done by calling the property function
+
+`inject(inject : Inject)`
+
+Implemented injections are currently:
+* `InjectBean` with `init(id : String? = nil)`
+* `InjectConfigurationValue` with `init(namespace : String = "", key : String, defaultValue : Any? = nil)` 
