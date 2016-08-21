@@ -2,13 +2,6 @@
 
   * [Inject](#inject)
   * [BeanDescriptor](#beandescriptor)
-  * [Configuration](#configuration)
-    * [API](#api)
-      * [ConfigurationProvider](#configurationprovider)
-      * [ConfigurationSource](#configurationsource)
-        * [ProcessInfoConfigurationSource](#processinfoconfigurationsource)
-        * [PlistConfigurationSource](#plistconfigurationsource)
-      * [ConfigurationManager](#configurationmanager)
   * [Threading Classes](#threading-classes)
   * [Dependency Injection Container](#dependency-injection-container)
     * [Basic Idea](#basic-idea)
