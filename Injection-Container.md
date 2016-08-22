@@ -506,8 +506,10 @@ The public api is pretty simple:
 
 * `func getBean<T>(type : T.Type, byId id : String? = nil) throws -> T`
 return a suitable object instance given a type and an optional id.
-* `func getBeansByType(type : Any.Type) throws -> [AnyObject]`
+* `func getBeansByType<t>(type : T.Type) throws -> [T]`
 return a list of beans that are assignable to the class.
+
+If `getBean()` is called without an id, it will assume that there is only one match. If not, it will throw an error.
 
 The `getBean()` function will respect class hierarchies as well as protocols. Requesting an object with no result will try to check all inherited classes or implementing classes in case of a protocol parameter.
 
@@ -519,7 +521,7 @@ Correlations between classes and protocols have to be specified manually. ( Swif
 This can be done by adding specific code to the class itself:
 
 ```Swift
-class Swift : Initializable {
+class Swift : BeanDescriptorInitializer {
         // Initializable
 
         required init() {
@@ -528,7 +530,7 @@ class Swift : Initializable {
         // implement BeanDescriptorInitializer
 
         func initializeBeanDescriptor(beanDescriptor : BeanDescriptor) {
-            try! beanDescriptor.implements(Initializable.self)
+            try! beanDescriptor.implements(BeanDescriptorInitializer.self)
         }
     }
 ```
@@ -538,7 +540,7 @@ or by adding it to a bean declaration
 ```Swift
 environment
    .define(environment.bean(Swift.self, factory: Swift.init)
-      .implements(Initializable.self))
+      .implements(BeanDescriptorInitializer.self))
 
 ```
 
