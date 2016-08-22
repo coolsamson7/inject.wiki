@@ -1,5 +1,3 @@
-# Table of Contents
-
 * [Overview](#overview)
 * [BeanDescriptor](#beandescriptor)
 * [Environment](#environment)
@@ -226,7 +224,7 @@ may be used to add different sources. The other possibility is to add manual con
 ```Swift
  environment.define(environment.define.settings()
               .setValue(key: "key", value: 4711))
-``
+```
 
 On the other hand the public function
 
@@ -466,11 +464,11 @@ Since Swift does not allow for user defined attributes which could be used to de
 
 Since `BeanDescriptor` is a class that collects structural information about classes, the concept has been extended.
 
-First of all, all injections are expressed by classes that subclass
+First of all, all injections are expressed by subclasses of the base class
 
 `Inject`
 
-This specific subclass will organize the required payload for the injection process.
+This specific subclass will identify the required injection and possibly add additional parameters for the injection process.
 
 Attaching the instance to a property is done by calling the property function
 
@@ -479,3 +477,34 @@ Attaching the instance to a property is done by calling the property function
 Implemented injections are currently:
 * `InjectBean` with `init(id : String? = nil)`
 * `InjectConfigurationValue` with `init(namespace : String = "", key : String, defaultValue : Any? = nil)` 
+
+`InjectBean` without parameters can also be expressed by calling the property function
+
+`autowire()`.
+
+Let's look at a real sample as used in the framework:
+
+```Swift
+public class AbstractConfigurationSource : NSObject, ConfigurationSource, Bean, BeanDescriptorInitializer {
+    // MARK: instance data
+    
+    ...
+    var configurationManager : ConfigurationManager? = nil // injected
+
+   // MARK: implement BeanDescriptorInitializer
+    
+    public func initializeBeanDescriptor(beanDescriptor : BeanDescriptor) {
+        beanDescriptor["configurationManager"].autowire()
+    }
+
+    // MARK: implement Bean
+    
+    public func postConstruct() throws -> Void {
+        try configurationManager!.addSource(self)
+    }
+
+   ...
+}
+```
+
+Internally all injections are executed by corresponding subclasses of the class `Injection` which contains the code to compute the necessary value. All `Injection`'s on the other hand are maintained by a central class `Injector` that acts a a registry for the different injections. Every environment manages an `Injector` instance which is part of the post processing of beans. More injections can be added by simply defining the corresponding `Injection` class within the environment!  
