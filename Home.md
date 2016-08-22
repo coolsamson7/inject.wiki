@@ -1,6 +1,4 @@
-`Inject` is a dependency injection container written in Swift hat implements - most of - the basic features as available in the original `Spring` container. In addition to a xml based configuration it adds a public fluent interface that can be used as well.
-
-The contents are spread across different pages
+`Inject` is a dependency injection container written in Swift hat implements - most of - the basic features as available in the original `Spring` container. The contents are spread across different pages
 
 * [Injection Container](https://github.com/coolsamson7/inject/wiki/Injection-Container): the container
 * [Configuration](https://github.com/coolsamson7/inject/wiki/Configuration-Manager): uniform api for handling of configuration values
