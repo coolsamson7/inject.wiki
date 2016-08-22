@@ -1,12 +1,11 @@
-* [Configuration](#configuration)
-    * [API](#api)
-      * [ConfigurationProvider](#configurationprovider)
-      * [ConfigurationSource](#configurationsource)
-        * [ProcessInfoConfigurationSource](#processinfoconfigurationsource)
-        * [PlistConfigurationSource](#plistconfigurationsource)
-      * [ConfigurationManager](#configurationmanager)
+* [Overview](#overview)
+* [ConfigurationProvider](#configurationprovider)
+* [ConfigurationSource](#configurationsource)
+   * [ProcessInfoConfigurationSource](#processinfoconfigurationsource)
+   * [PlistConfigurationSource](#plistconfigurationsource)
+* [ConfigurationManager](#configurationmanager)
 
-# Configuration
+# Overview
 
 The purpose of this configuration mechanism is to provide a uniform api to access configuration values and at the same time allows different implementations to act as providers - process info, plists, etc. - for concrete values. In addition to static values, dynamic configuration values are supported by letting the programmer install callbacks that react on changes of particular values.
 
@@ -34,7 +33,7 @@ the configuration value
 * `dynamic`
 a boolean property that specifies if the value is considered static or dynamic
 
-The namespace and key properties uniquely identify a configuration item. In addition a property scope - a '.' separated path - may be supplied that is also part of the key.
+The namespace and key properties uniquely identify a configuration item. In addition a property scope - a "." separated path - may be supplied that is also part of the key.
 
 The idea is that when fetching configuration values given a specific scope, the exact key is looked up. If not available all parent scopes are traversed and the first result will be returned.
 The mechanism allows for inheritance of configuration values and simplifies configuration of similar processes - e.g. nodes in a cluster - by defining common values and overriding values that are bound to a specific environment which would be coded as a specific scope.
@@ -54,7 +53,7 @@ retrieving the configuration value "a.b:key" ( ':' simply separates the namespac
 
 Normally it is treated as an exception if identical configuration value specifications are encountered. As an exception system variables are always allowed to override existing values!
 
-## API
+Let's look at the involved protools.
 
 ### ConfigurationProvider
 ```Swift
@@ -100,7 +99,7 @@ defines a source of configuration values.
 
 ### ConfigurationManager
 
-`ConfigurationManager` is the central class that collects different sources and will retrieve values. It implements the interface `ConfigurationProvider` and the administrative protocol
+`ConfigurationManager` is the central class that collects different sources and i used to retrieve values. It implements the interface `ConfigurationProvider` and the administrative protocol:
 
 ```Swift
 public protocol ConfigurationAdministration {
@@ -113,4 +112,3 @@ public protocol ConfigurationAdministration {
 ```
 
 and also adds generic functions.
-
