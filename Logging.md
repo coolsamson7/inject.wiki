@@ -1,5 +1,3 @@
-# Table of contents
-
 * [Overview](#overview)
 * [LogLevel](#loglevel)
 * [LogManager](#logmanager)
@@ -19,23 +17,31 @@ Before describing the api we need to elaborate on the different concepts
 * a _logger_ is a named object that is used to emit log messages and references a list of log's. Every logger is also specified by a _log level_ which filters log entries by comparing the levels.
 * a _log manager_ collects different loggers and is used to retrieve an appropriate logger given a specific name
 
-Logger form a hierarchy whenever two - "." separated - names share the same prefix. In those cases all associated logs are inherited ( unless specified otherwise ).
-
+Logger form a hierarchy whenever two - "." separated - names share the same prefix.
 When retrieving a logger by name the manager will return the logger with the longest matching prefix.
 
 **Example**: 
 
 Declared loggers are 
-* "" ( the root logger )
-* "com"
-* "com.foo"
+* `""` ( the root logger )
+* `"com"`
+* `"com.foo"`
 
-When asking for logger named "com.bar" it will return "com"
-Asking for "foo.bar" will return the root logger.
+When asking for logger named 
+
+`"com.bar"`
+
+it will return `"com"`
+
+Asking for 
+
+`"foo.bar"` will return the root logger.
+
+Actually when an inherited logger is returned, a new instance will be created that inherits all aspects of this specific logger but with a different name! 
 
 ## LogLevel
 
-A log level - `LogManager.Level` - is an enum with the following - sorted - values
+A log level - `LogManager.Level` - is an enum with the following values
 
 * `ALL`
 * `DEBUG`
@@ -44,6 +50,8 @@ A log level - `LogManager.Level` - is an enum with the following - sorted - valu
 * `ERROR`
 * `FATAL`
 * `OFF`
+
+The values have a int raw value in order to enable level comparisons. So an `ERROR` level is greater than the `DEBUG` level. 
 
 ## LogManager
 
@@ -66,8 +74,6 @@ The parameters are
 * `inherit`: if `true`, the logger will inherit all logs of its parent
 
 if not explicitly registered, every log manager will define a root logger ( path="" ) with level `.OFF` and no associated logs.
-
-Loggers from a hierarchy by analyzing the constituents of the path. A logger "com.foo.bar" is a child of "com.foo". All loggers are children of the root logger ( path = "" ) 
 
 ## LogFormatter
 
@@ -178,3 +184,15 @@ The requests will fetch the best matching logger and execute the log request if 
 Since the `message` is declared as an auto closure, the following expression is valid:
 
 `logger.warn("ouch!")`
+
+The typical scenario is to declare a logger as a constant within a class that applies logging ,e.g.
+
+```Swift
+class ImportantClass {
+   static let LOGGER = LogManager.getLogger(forClass: ImportantClass.self) 
+
+   public func foo() -> Void {
+      LOGGER.info("important things happen...")
+   }
+}
+```
