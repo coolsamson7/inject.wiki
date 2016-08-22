@@ -168,37 +168,58 @@ this function will define a property injection. Given a property name, different
    * `bean` a recursive bean definition
    * `inject` an `InjectBean` instance - that optionally contains an id -. The result is that a the container will find a matching candidate ( and will throw an error if multiple candidates exist ) and inject it 
 
-Another possibility to store injection information is to attach it the the bean itself by manipulating the corresponding bean descriptor. For this purpose a protocol
+In addition to injections that are expressed by the fluent interface it is also possible to directly stick it to the class properties.
+
+## Injections
+
+Since Swift does not allow for user defined attributes which could be used to define injections ( such as the `@Inject` in Java ) we have to do it differently. 
+
+Since `BeanDescriptor` is a class that collects structural information about classes, the concept has been extended.
+
+First of all, all injections are expressed by subclasses of the base class
+
+`Inject`
+
+This specific subclass will identify the required injection and possibly add additional parameters for the injection process.
+
+Attaching the instance to a property is done by calling the property function
+
+`inject(inject : Inject)`
+
+Implemented injections are currently:
+* `InjectBean` with `init(id : String? = nil)`
+* `InjectConfigurationValue` with `init(namespace : String = "", key : String, defaultValue : Any? = nil)` 
+
+`InjectBean` without parameters can also be expressed by calling the property function
+
+`autowire()`.
+
+Let's look at a real sample as used in the framework:
 
 ```Swift
-/// this protocol defines a callback function that will be invoked by the bean descriptor whnever it analyzes an object of this type.
-public protocol BeanDescriptorInitializer {
-    /// implement any code to add information to the bean descriptor
-    func initializeBeanDescriptor(beanDescriptor : BeanDescriptor) -> Void
+public class AbstractConfigurationSource : NSObject, ConfigurationSource, Bean, BeanDescriptorInitializer {
+    // MARK: instance data
+    
+    ...
+    var configurationManager : ConfigurationManager? = nil // injected
+
+   // MARK: implement BeanDescriptorInitializer
+    
+    public func initializeBeanDescriptor(beanDescriptor : BeanDescriptor) {
+        beanDescriptor["configurationManager"].autowire()
+    }
+
+    // MARK: implement Bean
+    
+    public func postConstruct() throws -> Void {
+        try configurationManager!.addSource(self)
+    }
+
+   ...
 }
 ```
 
-has been defined that gives the programmer the chance to modify bean descriptor information
-
-**Example**:
-
-```Swift
-class Bar : NSObject, BeanDescriptorInitializer {
-   // MARK: instance data
-
-   var foo : Foo?
-
-   ...
-
-   // MARK: implement BeanDescriptorInitializer
-
-     func initializeBeanDescriptor(beanDescriptor :  BeanDescriptor) {
-        beanDescriptor["foo"].inject(InjectBean()) // or InjectBean(id: "bar")
-    }
-} 
-```
-
-`inject` will tell the environment to respect this injection as well!
+Internally all injections are executed by corresponding subclasses of the class `Injection` which contains the code to compute the necessary value. All `Injection`'s on the other hand are maintained by a central class `Injector` that acts a a registry for the different injections. Every environment manages an `Injector` instance which is part of the post processing of beans. More injections can be added by simply defining the corresponding `Injection` class within the environment!  
 
 ### XML Configuration
 
@@ -452,59 +473,9 @@ environment
 
 ```
 
-** Timing **
+**Timing**
 
 The container - or rather the `BeanDescriptor` - will know about subclasses and implementing classes as soon as the corresponding descriptor of a subclass is created. When he container is starting up it will create all non lazy singletons and will create the appropriate bean descriptors on the fly.
 
 If a subclass relationship is not known - "no candidate found for <x>" - this may be due to the fact that the requests bean is lazy and. The solution is to force the class `BeanDescriptor` to create the appropriate instance. ( e.g. manual constructor call ) 
   
-# Injections
-
-Since Swift does not allow for user defined attributes which could be used to define injections ( such as the `@Inject` in Java ) we have to do it differently. 
-
-Since `BeanDescriptor` is a class that collects structural information about classes, the concept has been extended.
-
-First of all, all injections are expressed by subclasses of the base class
-
-`Inject`
-
-This specific subclass will identify the required injection and possibly add additional parameters for the injection process.
-
-Attaching the instance to a property is done by calling the property function
-
-`inject(inject : Inject)`
-
-Implemented injections are currently:
-* `InjectBean` with `init(id : String? = nil)`
-* `InjectConfigurationValue` with `init(namespace : String = "", key : String, defaultValue : Any? = nil)` 
-
-`InjectBean` without parameters can also be expressed by calling the property function
-
-`autowire()`.
-
-Let's look at a real sample as used in the framework:
-
-```Swift
-public class AbstractConfigurationSource : NSObject, ConfigurationSource, Bean, BeanDescriptorInitializer {
-    // MARK: instance data
-    
-    ...
-    var configurationManager : ConfigurationManager? = nil // injected
-
-   // MARK: implement BeanDescriptorInitializer
-    
-    public func initializeBeanDescriptor(beanDescriptor : BeanDescriptor) {
-        beanDescriptor["configurationManager"].autowire()
-    }
-
-    // MARK: implement Bean
-    
-    public func postConstruct() throws -> Void {
-        try configurationManager!.addSource(self)
-    }
-
-   ...
-}
-```
-
-Internally all injections are executed by corresponding subclasses of the class `Injection` which contains the code to compute the necessary value. All `Injection`'s on the other hand are maintained by a central class `Injector` that acts a a registry for the different injections. Every environment manages an `Injector` instance which is part of the post processing of beans. More injections can be added by simply defining the corresponding `Injection` class within the environment!  
