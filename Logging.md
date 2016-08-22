@@ -69,8 +69,8 @@ Registering logs is done with the - fluent - function
 
 The parameters are
 * `path`: the path, a "." separated string
-* `level`: the level
-* `logs`: a list of associated `Log`'s
+* `level`: the level which defines the minimum level of log requests which will be accepted by this logger
+* `logs`: a list of associated `Log`'s that will be notified about log requests
 * `inherit`: if `true`, the logger will inherit all logs of its parent
 
 if not explicitly registered, every log manager will define a root logger ( path="" ) with level `.OFF` and no associated logs.
