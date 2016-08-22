@@ -130,15 +130,6 @@ let bean = try BeanDescriptor.forClass(Foo.self)
 try! bean["string"].set(foo, value: "hello")
 ```
 
-
--```Swift
--/// this protocol defines a callback function that will be invoked by the bean descriptor whnever it analyzes an object of this type.
--public protocol BeanDescriptorInitializer {
--    /// implement any code to add information to the bean descriptor
--    func initializeBeanDescriptor(beanDescriptor : BeanDescriptor) -> Void
--}
--```
-
 ## Environment
 
 `Environment` is the central container. It is created with the constructor
@@ -154,7 +145,7 @@ Whenever a parent is specified all of its definitions and other internals - conf
 
 The basic - fluent - function to define a bean is
 
-`func define(declaration : Environment.BeanDeclaration) throws -> Environment`
+`func define(declaration : Environment.BeanDeclaration) throws -> Self`
 
 This inner class is created by different `bean(...)` functions and in turn offers an api, that can be used to add additional configuration options such as property declarations. 
 
@@ -191,6 +182,21 @@ Specify a singleton - non lazy - bean by passing a constructed object and an opt
 Specify a bean given the - fully qualified - class name, an optional id, and parameters for the lazy and abstract attributes
 * `func bean<T>(clazz : T.Type, id : String? = nil, lazy : Bool = false, abstract : Bool = false, factory : (() throws -> T)? = nil)`
 Specify a bean with the appropriate type by passing a factory closure function.
+
+Let's look at some examples
+
+Example: `init` call
+
+```Swift
+let environment = ...
+environment.define(environment.bean(Foo.self, factory: Foo.init) // a factory for type T is a function () -> T 
+```
+Example: closure
+
+```Swift
+let environment = ...
+environment.define(environment.bean(Foo.self, factory: { Foo() })  
+```
 
 The `Environment.BeanDeclaration` offers a number of additional fluent functions
 
