@@ -1,10 +1,12 @@
-# XMLParser
+# Overview
 
 Usually there are two types of xml parsers:
 * callback based ( SAX parser )
 * dom based
 
-While handling with callbacks is a mess, the dom approach is also not the best solution, since dealing with anonymous elements is still pretty clumsy. The approach here offers a simple mapping from xml to user defined classes, which can be traversed in a second step. 
+While handling with callbacks is a mess ( unless you really have memory problems), the dom approach is also not the best solution, since dealing with anonymous elements is still pretty clumsy. The approach here offers a simple mapping from xml to user defined classes, which can be traversed in a second step. 
+
+# XMParser
 
 The class 
 
@@ -14,7 +16,7 @@ offers the function
 
 `register(classes : ClassDefinition...) -> Self`  
 
-for this purpose which takes a number of `ClassDefinition`instances that describe the mapping of an individual class and is constructed by calling the class func
+which takes a number of `ClassDefinition` instances that describe the mapping of an individual class to xml.  `ClassDefinition` is constructed by calling the class func
 
 `func mapping(clazz: AnyClass, element : String) -> ClassDefinition`
 
