@@ -29,15 +29,16 @@ Before we continue with the container itself, we need to explain the concept how
 
 `BeanDescriptor` maintains bean structures by analyzing classes with respect to properties and their corresponding types as well as the superclass hierarchy. In addition it offers reflection features.
 
-A `BeanDescriptor` is created by calling either the class function
+A `BeanDescriptor` is created by calling class functions
 
-`BeanDescriptor.forClass(clazz : AnyClass) throws -> BeanDescriptor` 
+```Swift
+BeanDescriptor.forType(type : Any.Type) throws -> BeanDescriptor
+BeanDescriptor.forClass(clazz : AnyClass) throws -> BeanDescriptor
+BeanDescriptor.forClass(className : String) throws -> BeanDescriptor
+```
+or by calling the constructor with an instance.
 
-or 
-
-`BeanDescriptor.forClass(className : String) throws -> BeanDescriptor`
-
-once constructed, it offers a number of functions
+Once constructed, it offers a number of functions
 * `getBeanClass() -> AnyClass` returns the referenced class
 * `getSuperBean() -> BeanDescriptor?` the descriptor of the direct superclass, if any
 * `getSubBeans() -> [BeanDescriptor]` list of direct inherited classes
@@ -48,18 +49,58 @@ once constructed, it offers a number of functions
 
 **Warning**: the func `getSubBeans()` returns only instances with respect to already analyzed classes, since Swift does not offer any functions to retrieve subclasses ( Only superclasses work ). This may cause some strange effects!
 
-In order to analyze a class, this class is currently forced to use the `Mirror` feature of Swift which requires an instance as a mirror argument. Since creating instances based on an `AnyClass` arguments also does not work ( oh boy... ) there is a special protocol
+**Example**: Assuming derived classes `Base` and `Derived`
+
+```Swift
+// create base descriptor
+
+var descriptor = BeanDescriptor.forClass(Base.self)
+
+var subBeans = descriptor.getSubBeans() // will be empty!
+
+BeanDescriptor.forClass(Derived.self)
+
+subBeans = descriptor.getSubBeans() // will contain one member!
+```
+
+In order to analyze the class structure, a bean descriptor requires an instance in order to have a mirror parameter. This is either the provided instance or an instance which is cerated dynamically. Since creating instances based on an `AnyClass` arguments also does not work ( oh boy... ) there is a special protocol
 
 ```swift
 public protocol Initializable : class {
     init()
 }
 ```
-
 that the corresponding classes need to implement! `NSObject` is already extended with this protocol, btw.!
- 
-The other possibility is to simply call the constructor with a already constructed instance. This all analyze the class and all superclasses.
- 
+
+The mirror is then used to analyze the class structure and the complete class hierarchy. What is not possible to analyze automatically are implemented protocols. For this purpose the descriptor class must be modified manually with the function `implements(protocol : Any.Type)`.
+
+This can be done manually or integrated in the class by implementing the protocol
+
+```Swift
+/// this protocol defines a callback function that will be invoked by the bean descriptor whenever it analyzes an object of this type.
+public protocol BeanDescriptorInitializer {
+    /// implement any code to add information to the bean descriptor
+    func initializeBeanDescriptor(descriptor : BeanDescriptor) -> Void
+}
+```
+
+**Example**: 
+
+```Swift
+ class Foo : Initializable, BeanDescriptorInitializer {
+    // Initializable
+
+    required init() {
+    }
+
+    // implement BeanDescriptorInitializer
+
+    func initializeBeanDescriptor(beanDescriptor : BeanDescriptor) {
+       try! beanDescriptor.implements(Initializable.self, BeanDescriptorInitializer.self)
+    }
+}
+```
+
 A `PropertyDescriptor ` offers the following interface
 * `getName() -> String` return the name
 * `getPropertyType() -> Any.Type` return the property type. If the original type is an `Optional`, the delegate is stored here, while an optional flag stores the information.
@@ -88,6 +129,15 @@ let bean = try BeanDescriptor.forClass(Foo.self)
 
 try! bean["string"].set(foo, value: "hello")
 ```
+
+
+-```Swift
+-/// this protocol defines a callback function that will be invoked by the bean descriptor whnever it analyzes an object of this type.
+-public protocol BeanDescriptorInitializer {
+-    /// implement any code to add information to the bean descriptor
+-    func initializeBeanDescriptor(beanDescriptor : BeanDescriptor) -> Void
+-}
+-```
 
 ## Environment
 
