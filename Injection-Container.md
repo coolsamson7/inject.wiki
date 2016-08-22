@@ -224,6 +224,19 @@ this function will define a property injection. Given a property name, different
    * `bean` a recursive bean definition
    * `inject` an `InjectBean` instance - that optionally contains an id -. The result is that a the container will find a matching candidate ( and will throw an error if multiple candidates exist ) and inject it 
 
+Let's look at an example for a closer factory with external dependencies:
+
+Example: `init` call
+
+```Swift
+let environment = ...
+environment.define(
+   environment.bean(Foo.self, factory: {
+      return Foo(bar: environment.getBean(Bar.self)) 
+      })
+      .requires(Bar.self) // we beed to make sure that bar is constructed first!
+```
+
 In addition to injections that are expressed by the fluent interface it is also possible to directly stick it to the class properties.
 
 ## Injections
