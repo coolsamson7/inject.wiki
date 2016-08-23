@@ -15,13 +15,13 @@
 
 # Overview
 
-The basic idea of this dependency injection container is to have a central instance that acts as a registry for different objects by storing recipes, that describe how to build them. Every recipe on the other hand may define dependencies on other objects ( by id or by type ) that will be resolved by the container. In order to do that the container will sort the dependency graph topologically, and start building objects starting with objects without dependencies. Resolving dependencies by type will regard the class hierarchy and will as well assure that only one candidate is available.
+The basic idea of this dependency injection container is to have a central instance that acts as a registry for different objects by storing recipes, that describe how to build them. Every recipe on the other hand may define dependencies to other objects ( by id or by type ) that will be resolved by the container. In order to do that the container will sort the dependency graph topologically, and start building objects starting with objects without dependencies. Resolving dependencies by type will regard the class hierarchy and will as well assure that only one candidate is available.
 
 As soon, as the container is up and running, a simple api is provided that is used to retrieve the stored objects.
 
 Different factors determine the lifecycle of objects
-* object scopes determine how often objects and when are created: a singleton scope will create one instance of any type ( and do that when the container starts ). A prototype scope will create new objects on every request. Other custom scopes may be added that are based on a session concept, etc.
-* lazy objects are created only on demand. ( this is a different concept than the scope! ) 
+* object scopes determine how often objects and when they are created: a singleton scope will create one instance of any type ( and do that when the container starts, unless it is marked as lazy ). A prototype scope will create new objects on every request. Other custom scopes may be added that are based on a session concept, etc.
+* lazy objects are created only on demand.
 
 Before we continue with the container itself, we need to explain the concept how structural information of beans are analyzed and collected, since all other mechanisms rely on this concept
 
@@ -42,8 +42,7 @@ Once constructed, it offers a number of functions
 * `getBeanClass() -> AnyClass` returns the referenced class
 * `getSuperBean() -> BeanDescriptor?` the descriptor of the direct superclass, if any
 * `getSubBeans() -> [BeanDescriptor]` list of direct inherited classes
-* `getProperties() -> [PropertyDescriptor]` returns a list of elements that describe local properties of the class
-* `getAllProperties() -> [PropertyDescriptor]` returns a list including properties of superclasses
+* `getProperties(local : Bool = false) -> [PropertyDescriptor]` returns a list of properties, either local to the specific class or overall including all superclasses.
 * `getProperty(name : String) -> PropertyDescriptor` lookup and return a property by name. It will throw an error, if not found. A subscript operator is provided that calls this method!
 *  `findProperty(name : String) -> PropertyDescriptor?` will return `nil` if the property is not found
 
@@ -105,7 +104,7 @@ A `PropertyDescriptor ` offers the following interface
 * `getName() -> String` return the name
 * `getPropertyType() -> Any.Type` return the property type. If the original type is an `Optional`, the delegate is stored here, while an optional flag stores the information.
 * `isOptional() -> Bool` return `true`, if the original type was optional
-* `get(object: AnyObject!) -> Any?` returns the property value given an object
+* `get(object: AnyObject!) throws -> Any?` returns the property value given an object
 * `set(object: AnyObject, value: Any?) throws -> Void` set a property value given an object
 
 The current limitation for the reflection is the it only works for `NSObject`'s!
@@ -134,12 +133,19 @@ try! bean["string"].set(foo, value: "hello")
 
 `Environment` is the central container. It is created with the constructor
 
-` init(name: String, parent : Environment? = nil) throws`
+` init(name: String, parent : Environment? = nil, traceOrigin : Bool = false) throws`
 
 * `name`: a suitable name
-* `parent`: an optional parent environment.
+* `parent`: an optional parent environment
+* `traceOrigin`: if `true` all bean definitions will remember where - file, line, column - they where created 
 
 Whenever a parent is specified all of its definitions and other internals - configuration manager, etc. - are inherited
+
+The function 
+
+`report() -> String`
+
+may be called to get a report of all bean definitions.
 
 ### Defining Beans
 
@@ -153,7 +159,7 @@ This inner class is created by different `bean(...)` functions and in turn offer
 
 ```Swift
 let environment = try Environment(name: "environment")
-try parent
+try environment
    .define(environment.bean(Foo.self, id: "foo")
       .property("id", value: "foo")
       .property("number", value: 1))
@@ -548,5 +554,5 @@ environment
 
 The container - or rather the `BeanDescriptor` - will know about subclasses and implementing classes as soon as the corresponding descriptor of a subclass is created. When he container is starting up it will create all non lazy singletons and will create the appropriate bean descriptors on the fly.
 
-If a subclass relationship is not known - "no candidate found for <x>" - this may be due to the fact that the requests bean is lazy and. The solution is to force the class `BeanDescriptor` to create the appropriate instance. ( e.g. manual constructor call ) 
+If a subclass relationship is not known - "no candidate found for <x>" - this may be due to the fact that the requested bean is lazy and has not been created yet. The solution is to force the class `BeanDescriptor` to create the appropriate instance. ( e.g. manual constructor call ) 
   
