@@ -12,32 +12,30 @@
 # Overview
 
 Before describing the api we need to elaborate on the different concepts
-* a _log_ is an endpoint where log messages are sent to ( console, file, etc. ). Also knowns as `Appender` ( never liked that name :-) )
-* every _log_ can reference a _log formatter_ that is used to generate a string representation of a log entry 
-* a _logger_ is a named object that is used to emit log messages and references a list of log's. Every logger is also specified by a _log level_ which filters log entries by comparing the levels.
-* a _log manager_ collects different loggers and is used to retrieve an appropriate logger given a specific name
 
-Logger form a hierarchy whenever two - "." separated - names share the same prefix.
-When retrieving a logger by name the manager will return the logger with the longest matching prefix.
+**Log**
 
-**Example**: 
+A _log_ is an endpoint where log messages are sent to ( console, file, etc. ). Also knowns as `Appender` ( never liked that name :-) )
 
-Declared loggers are 
-* `""` ( the root logger )
-* `"com"`
-* `"com.foo"`
+**Log Formatter**
 
-When asking for logger named 
+Every _log_ can reference a _log formatter_ that is used to generate a string representation of a log entry 
 
-`"com.bar"`
+**Logger**
 
-it will return `"com"`
+A _logger_ is a named object that provides the public api to emit log messages. Every logger references a list of log's and is specified by a _log level_ which filters log entries by comparing the levels. 
 
-Asking for 
+Loggers form a hierarchy  whenever two - "." separated - names share the same prefix. Child loggers inherit the logs of its parent.
 
-`"foo.bar"` will return the root logger.
+**Log Manager**
 
-Actually when an inherited logger is returned, a new instance will be created that inherits all aspects of this specific logger but with a different name! 
+A _log manager_ collects different loggers and is used to retrieve an appropriate logger given a specific name.
+If a direct match is not found, it will return the the logger with the longest matching prefix.
+
+Let's look at a complete example:
+
+```Swift
+```
 
 ## LogLevel
 
@@ -170,6 +168,27 @@ Loggers are retrieved from a manager with the static functions
 `func getLogger(forClass clazz : AnyClass) -> Logger`
 
 The second function will do the lookup with the fully qualified name of the class ( which is the bundle name + "." + class name ) 
+
+The `getLogger()`functions will either return a direct match, or return an inherited logger with the longest matching prefix. 
+
+**Example**: 
+
+Declared loggers are 
+* `""` ( the root logger )
+* `"com"`
+* `"com.foo"`
+
+When asking for logger named 
+
+`"com.bar"`
+
+it will return `"com"`
+
+Asking for 
+
+`"foo.bar"` will return the root logger.
+
+Actually when an inherited logger is returned, a new instance will be created that inherits all aspects of this specific logger but with a different name! 
 
 Log requests are executed by one the following functions:
 
