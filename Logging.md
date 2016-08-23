@@ -35,7 +35,29 @@ If a direct match is not found, it will return the the logger with the longest m
 Let's look at a complete example:
 
 ```Swift
+// a formatter is a composition of the different possible log entry constituents
+
+let formatter = LogFormatter.timestamp("dd/M/yyyy, H:mm:s") + " [" + LogFormatter.logger() + "] " + LogFormatter.level() + " - " + LogFormatter.message()
+
+let consoleLog = ConsoleLog(name: "console", formatter: formatter)
+
+// configure loggers
+
+LogManager() 
+           .registerLogger("", level : .OFF, logs: [consoleLog)]) // root logger
+           .registerLogger("Inject", level : .WARN) // will inherit all log destinations
+           .registerLogger("Inject.Environment", level : .ALL)
+
+// retrieve a logger
+
+let logger = LogManager.getLogger(forClass: Environment.self) // -> "Inject.Environment"
+
+logger.warn("ouch")
 ```
+
+Thai will produce something like
+
+`23/8/2016, 10:29:22 [Inject.Environment] WARN - ouch`
 
 ## LogLevel
 
@@ -158,7 +180,7 @@ This log is a _delegating_ log the delegates all requests to another log. The co
 
 ```swift
 let logManager = ...
-logManager .registerLogger("", level : .OFF, logs: [QueuedLog(name: "async-console", delegate: ConsoleLog(name: "console", synchronize: false))])
+logManager.registerLogger("", level : .OFF, logs: [QueuedLog(name: "async-console", delegate: ConsoleLog(name: "console", synchronize: false))])
 ```
 ## Logger
 
