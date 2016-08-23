@@ -3,5 +3,5 @@
 * [Injection Container](https://github.com/coolsamson7/inject/wiki/Injection-Container): the container
 * [Configuration](https://github.com/coolsamson7/inject/wiki/Configuration-Manager): uniform api for handling of configuration values
 * [Logging](https://github.com/coolsamson7/inject/wiki/Logging): Logging Framework
-* [XML Parser](https://github.com/coolsamson7/inject/wiki/XML-Parser): A XML Parser tha maps to user defined classes
-* [Utility Classes](https://github.com/coolsamson7/inject/wiki/Utility-Classes): Threading, etc.
+* [XML Parser](https://github.com/coolsamson7/inject/wiki/XML-Parser): A XML Parser that maps to user defined classes
+* [Utility Classes](https://github.com/coolsamson7/inject/wiki/Utility-Classes): Concurrency, etc.
