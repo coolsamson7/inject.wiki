@@ -214,8 +214,8 @@ set the lazy attribute
 set the abstract attribute
 * `func parent(parent : String) -> Self`
 set the id of an abstract bean definition that acts as a template
-* `func scope(scope : BeanScope) -> Self`
-set the bean scope. In order to retrieve it the environment defines the function `scope(scopeName : String)`
+* `func scope(scope : String) -> Self`
+set the bean scope.
 * `func requires(id id: String) -> Self`
 specifies that this bean needs to be constructed after specified bean given the id
 * `func requires(class clazz: AnyClass) -> Self`
@@ -388,17 +388,23 @@ public protocol BeanScope {
 }
 ```
 
+An abstract class `AbstractBeanScope` is implemented that can serve as a base class.
+
 Builtin scopes are
 * "singleton"
 whenever a bean is created that instance is cached as a singleton
 * "prototype"
 whenever a bean is requested a new instance will be created.
 
-If new scopes need to be implemented the environment function
+If new scopes need to be referenced the new class can registered manually with the environment function
 
 `registerScope(scope : beanScope) -> Self`
 
-needs to be called.
+or simply `define`d in the current environment.
+
+```Swift
+environment.define(environment.bean(SampleBeanScope.self, factory: SampleBeanScope.init))
+```
 
 ### Bean Post Processors
 
