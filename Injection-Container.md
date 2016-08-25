@@ -331,10 +331,9 @@ is used to retrieve values.
 ### Reflection Requirements
 
 Depending on the exact configuration, reflection may be used or not. 
-Any property definition will make use of a reflection feature in order to set the property value. In the current Swift version ( 2.x ) this requires the objects to derive from `NSObject`!
+Any property definition or injections expressed in the class itself will make use of a reflection feature in order to set the property value. In the current Swift version ( 2.x ) this requires the objects to derive from `NSObject`!
 
-In all other cases at least the bean structure needed to be determined - see the chapter on `BeanDescriptor`'s -. The requirement here is that a prototype objects needs to be constructed in order to analyze ist structure. The default is to look for a `Initializable` protocol that simply defines a `init()`constructor.
-( Or by calling the `BeanDescriptor` constructor in advance given an instance )
+In all other cases at least the bean structure needed to be determined - see the chapter on `BeanDescriptor`'s -. Deepening on the configuration the technical framework may need to - unless instances are provided by value or via  a factory - construct a sample object in order to analyze ist structure. The default is to look for a `Initializable` protocol that simply defines a `init()`constructor ( `NSObject` already is extended ).
 
 ### Abstract Beans
 
