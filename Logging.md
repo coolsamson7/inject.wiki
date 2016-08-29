@@ -164,12 +164,12 @@ A log that write to a file. The constructor is:
 A delegating log that writes on a file and moves log files every day. The constructor is
 
 `init(name : String, directory : String, baseName : String, formatter: LogFormatter? = nil, synchronize : Bool = true, keepDays : Int) throws` with parameters
-* 'name' the name
-* 'directory' the base directory for log files
-* 'baseName' the base name of a log file
-* 'fomatter' the formatter
-* 'synchronize' if `true`, logging is synchronized
-* 'keepDays' the number of days that historic logfiles will be kept. After the period feels will be removed.
+* `name` the name
+* `directory` the base directory for log files
+* `baseName` the base name of a log file
+* `fomatter` the formatter
+* `synchronize` if `true`, logging is synchronized
+* `keepDays` the number of days that historic logfiles will be kept. After the period files will be deleted.
 
 The current log file is located in the directory `directory` and named
 
@@ -180,7 +180,7 @@ Historical logs are names
 `<baseName>-<date>.log`
 
 where date is `yyyy-MM-dd`
- 
+
 
 ### NSLogLog
 
